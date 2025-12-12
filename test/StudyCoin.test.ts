@@ -34,13 +34,13 @@ describe("StudyCoin", function () {
     it("Should have correct total Supply", async function () {
       const { studyCoin, owner, otherAccount } = await loadFixture(deployFixture);
       const totalSuplay = await studyCoin.totalSupply();
-      expect(totalSuplay).to.equal(1000n * 10n ** 18n);
+      expect(totalSuplay).to.equal(10000000n * 10n ** 18n);
     });
 
     it("Should get balance", async function () {
       const { studyCoin, owner, otherAccount } = await loadFixture(deployFixture);
       const balance = await studyCoin.balanceOf(owner.address);
-      expect(balance).to.equal(1000n * 10n ** 18n);
+      expect(balance).to.equal(10000000n * 10n ** 18n);
     });
     
     it("Should transfer", async function () {
@@ -53,9 +53,9 @@ describe("StudyCoin", function () {
       const balanceOwnerAfter = await studyCoin.balanceOf(owner.address);
       const balanceOtherAfter = await studyCoin.balanceOf(otherAccount.address);
       
-      expect(balanceOwnerBefore).to.equal(1000n * 10n ** 18n);
+      expect(balanceOwnerBefore).to.equal(10000000n * 10n ** 18n);
       expect(balanceOtherBefore).to.equal(0);
-      expect(balanceOwnerAfter).to.equal((1000n * 10n ** 18n) - 1n);
+      expect(balanceOwnerAfter).to.equal((10000000n * 10n ** 18n) - 1n);
       expect(balanceOtherAfter).to.equal(1n);
     });
 
@@ -89,9 +89,9 @@ describe("StudyCoin", function () {
       const balanceOtherAfter = await studyCoin.balanceOf(otherAccount.address);
       const allowance = await studyCoin.allowance(owner.address, otherAccount.address);
       
-      expect(balanceOwnerBefore).to.equal(1000n * 10n ** 18n);
+      expect(balanceOwnerBefore).to.equal(10000000n * 10n ** 18n);
       expect(balanceOtherBefore).to.equal(0);
-      expect(balanceOwnerAfter).to.equal((1000n * 10n ** 18n) - 5n);
+      expect(balanceOwnerAfter).to.equal((10000000n * 10n ** 18n) - 5n);
       expect(balanceOtherAfter).to.equal(5n);
       expect(allowance).to.equal(5n);
     });
@@ -123,8 +123,7 @@ describe("StudyCoin", function () {
 
       const balanceBefore = await studyCoin.balanceOf(otherAccount.address);
 
-      const instance = studyCoin.connect(otherAccount);
-      await instance.mint();
+      await studyCoin.mint(otherAccount.address);
 
       const balanceAfter = await studyCoin.balanceOf(otherAccount.address);
 
@@ -138,10 +137,9 @@ describe("StudyCoin", function () {
       await studyCoin.setMintAmount(mintAmount);
 
       const balanceBefore = await studyCoin.balanceOf(owner.address);
-      await studyCoin.mint();
+      await studyCoin.mint(owner.address);
 
-      const instance = studyCoin.connect(otherAccount);
-      await instance.mint();
+      await studyCoin.mint(otherAccount.address);
 
       const balanceAfter = await studyCoin.balanceOf(owner.address);
 
@@ -154,15 +152,15 @@ describe("StudyCoin", function () {
       const mintAmount = 1000n;
       await studyCoin.setMintAmount(mintAmount);
 
-      const balanceBefore = await studyCoin.balanceOf(owner.address);
-      await studyCoin.mint();
+      const balanceBefore = await studyCoin.balanceOf(otherAccount.address);
+      await studyCoin.mint(otherAccount.address);
 
       const mintDelay = 60 * 60 * 24 * 2; // 2 days in seconds
       await time.increase(mintDelay);
 
-      await studyCoin.mint();
+      await studyCoin.mint(otherAccount.address);
 
-      const balanceAfter = await studyCoin.balanceOf(owner.address);
+      const balanceAfter = await studyCoin.balanceOf(otherAccount.address);
 
       expect(balanceAfter).to.equal(balanceBefore + (mintAmount * 2n));
     })
@@ -186,14 +184,16 @@ describe("StudyCoin", function () {
     it("Should NOT mint", async () => {
       const { studyCoin, owner, otherAccount } = await loadFixture(deployFixture);
 
-      await expect(studyCoin.mint()).to.be.revertedWith("Minting is not enabled.");
+      await expect(studyCoin.mint(otherAccount.address)).to.be.revertedWith("Minting is not enabled.");
     })
 
     it("Should NOT mint twice", async () => {
       const { studyCoin, owner, otherAccount } = await loadFixture(deployFixture);
-      await studyCoin.setMintAmount(1000n);
-      await studyCoin.mint();
 
-      await expect(studyCoin.mint()).to.be.revertedWith("You cannot twice in a row.");
+      await studyCoin.setMintAmount(1000n);
+      
+      await studyCoin.mint(otherAccount.address);
+
+      await expect(studyCoin.mint(otherAccount.address)).to.be.revertedWith("You cannot twice in a row.");
     })
 });
